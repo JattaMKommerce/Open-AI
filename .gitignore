@@ -1,0 +1,11 @@
+# Never commit keys
+hannah-secrets.php
+*.secrets.php
+.env
+.env.*
+# Local caches and generated files
+.hannah-cache/
+api/.hannah-cache/
+notebooks/hannah_clips_kaggle.ipynb
+__pycache__/
+.DS_Store

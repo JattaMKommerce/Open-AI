@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hannah — example page</title>
+  <!-- 1. Hannah's styles, and the decision to show her before the first paint (first visit per session) -->
+  <link rel="stylesheet" href="/hannah/hannah.css">
+  <script>
+    (function () {
+      var d = document.documentElement, q = location.search, k = 'my-hannah-entered', show = true;
+      try { if (/[?&]welcome(=|&|$)/.test(q)) sessionStorage.removeItem(k); show = !sessionStorage.getItem(k); } catch (e) {}
+      if (/[?&]skipwelcome(=|&|$)/.test(q)) show = false;
+      if (show) d.classList.add('nx-hannah');
+      window.addEventListener('load', function () { if (!window.NexoraHannah) d.classList.remove('nx-hannah'); });
+    })();
+    // 2. Your brand. Everything is optional; see README.md for all options.
+    window.HANNAH_CONFIG = {
+      brandName: 'Acme Travels',
+      brandSub: 'Powered by Jatta M Kommerce',
+      logoUrl: null,                       // e.g. '/images/logo.png' (transparent PNG)
+      contactEmail: 'hello@example.com',
+      storageKey: 'my-hannah-entered',     // must match the key above
+      eventPrefix: 'my:',
+      openAttr: 'data-hannah',
+      sections: { 1: 'about', 2: 'services', 3: 'contact' },   // guided tour steps → element ids
+      apiUrl: '/api/hannah.php'            // null = no AI, knowledge file only
+    };
+  </script>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 0; color: #1f1a1f; }
+    section { min-height: 80vh; padding: 60px 8vw; border-bottom: 1px solid #eee; }
+    button { padding: 12px 18px; border-radius: 999px; border: 1px solid #ddd; background: #fff; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <section id="about"><h1>Acme Travels</h1><p>Your website goes here.</p><button data-hannah>Talk to Hannah</button></section>
+  <section id="services"><h2>Services</h2></section>
+  <section id="contact"><h2>Contact</h2><p id="lead-out">Leads Hannah collects appear here (send them to your CRM).</p></section>
+
+  <script>
+    // 3. What Hannah asks your site to do
+    window.addEventListener('my:hannah-lead', function (e) {
+      document.getElementById('lead-out').textContent = 'Lead from Hannah: ' + JSON.stringify(e.detail);
+      // fetch('/your-crm/lead', { method: 'POST', body: JSON.stringify(e.detail) })
+    });
+    window.addEventListener('my:hannah-demo', function (e) { alert('Open your demo / contact form here'); });
+    window.addEventListener('my:hannah-navigate', function (e) { location.href = e.detail.to; });
+  </script>
+  <!-- 4. Hannah's scripts (order matters) -->
+  <script src="/hannah/hannah-voice.js" defer></script>
+  <script src="/hannah/hannah-brain.js" defer></script>
+  <script src="/hannah/hannah-video.js" defer></script>
+  <script src="/hannah/hannah.js" defer onerror="document.documentElement.classList.remove('nx-hannah')"></script>
+</body>
+</html>
